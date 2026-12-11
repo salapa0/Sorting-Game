@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Avengers Number Sorting Challenge</title>
+  <meta name="description" content="Teams sign in, warp in, and tap two numbered cards at a time to swap them into ascending order as many times as they can in one minute.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&family=Rajdhani:wght@500;600;700&family=Kanit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,700;1,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== Opening: logo fades in on black ===== -->
+  <div class="intro" id="intro" role="presentation">
+    <img class="intro__logo" src="logo.webp" alt="DECE Doomsday" width="1200" height="602">
+    <p class="intro__skip" data-i18n="intro.skip">Tap to skip</p>
+  </div>
+
+  <div class="smoke" aria-hidden="true"><i></i><i></i></div>
+  <canvas id="particles" class="particles" aria-hidden="true"></canvas>
+
+  <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.aria">
+    <button type="button" class="lang-switch__btn" data-lang-choice="th" lang="th" aria-pressed="true">ไทย</button>
+    <button type="button" class="lang-switch__btn" data-lang-choice="en" lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <div class="app">
+    <!-- ===== Screen 1: team sign-in, shown as two "system windows" ===== -->
+    <section class="screen screen--start" id="startScreen" aria-label="Team sign-in" data-i18n-aria-label="start.aria">
+      <img class="start-logo" src="logo.webp" alt="DECE Doomsday" width="1200" height="602" decoding="async">
+
+      <!-- Window 1: team name -->
+      <form class="sys-window" id="teamStep" novalidate autocomplete="off" aria-labelledby="teamTitle">
+        <div class="sys-window__frame" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
+        <div class="sys-window__panel">
+          <div class="sys-window__head">
+            <span class="sys-window__alert" aria-hidden="true">!</span>
+            <span class="sys-window__tag" data-i18n="sys.tag">Notification</span>
+          </div>
+          <h1 class="sys-window__message" id="teamTitle" data-i18n="team.title">Please Enter Team Name</h1>
+          <label class="visually-hidden" for="teamName" data-i18n="team.label">Team name</label>
+          <input class="sys-input" type="text" id="teamName" name="teamName" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="Team name" data-i18n-placeholder="team.label">
+          <p class="sys-window__hint" id="teamNameHint" aria-live="polite">Up to 12 characters. Each team name can be used only once.</p>
+          <div class="sys-window__actions">
+            <button type="button" class="sys-btn sys-btn--ghost" id="openBoardBtn"><span class="trophy" aria-hidden="true"></span> <span data-i18n="btn.leaderboard">Leaderboard</span></button>
+            <button type="submit" class="sys-btn" id="teamNextBtn" data-i18n="btn.confirm">Confirm</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Window 2: player names (1 to 6) -->
+      <form class="sys-window" id="playersStep" novalidate autocomplete="off" aria-labelledby="playersTitle" hidden>
+        <div class="sys-window__frame" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
+        <div class="sys-window__panel">
+          <div class="sys-window__head">
+            <span class="sys-window__alert" aria-hidden="true">!</span>
+            <span class="sys-window__tag" data-i18n="sys.tag">Notification</span>
+          </div>
+          <h1 class="sys-window__message" id="playersTitle" data-i18n="players.title">Please Enter Players' Names</h1>
+          <p class="sys-window__sub"><span data-i18n="players.team">Team</span> <strong id="teamLabel">–</strong> <span data-i18n="players.rule">· up to 6 players, at least 1</span></p>
+          <ol class="player-slots" id="playerSlots">
+            <li><label for="player1"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="1">Player 1</span></label><input type="text" id="player1" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next"></li>
+            <li><label for="player2"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="2">Player 2</span></label><input type="text" id="player2" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next"></li>
+            <li><label for="player3"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="3">Player 3</span></label><input type="text" id="player3" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next"></li>
+            <li><label for="player4"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="4">Player 4</span></label><input type="text" id="player4" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next"></li>
+            <li><label for="player5"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="5">Player 5</span></label><input type="text" id="player5" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="next"></li>
+            <li><label for="player6"><span class="slot-icon" aria-hidden="true"></span><span data-i18n="players.slot" data-i18n-n="6">Player 6</span></label><input type="text" id="player6" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="go"></li>
+          </ol>
+          <p class="sys-window__hint" id="playersHint" aria-live="polite">Fill in at least one player.</p>
+          <div class="sys-window__quest">
+            <p><span class="coin" aria-hidden="true"></span> <span data-i18n-html="quest">Sort 6 cards from smallest to largest. <strong>1 minute</strong>, <strong>100 coins</strong> per puzzle solved.</span></p>
+            <p class="best-score" id="bestScoreLabel"></p>
+          </div>
+          <div class="sys-window__actions">
+            <button type="button" class="sys-btn sys-btn--ghost" id="playersBackBtn" data-i18n="btn.back">Back</button>
+            <button type="submit" class="sys-btn sys-btn--start" id="startBtn" data-i18n="btn.start">Start</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Screen 3: the leaderboard (also opens directly at index.html#leaderboard) ===== -->
+    <section class="screen screen--board" id="leaderboardScreen" aria-labelledby="leaderboardTitle" hidden>
+      <header class="board-header">
+        <button type="button" class="btn btn--ghost btn--small" id="boardBackBtn" data-i18n="btn.menu">Menu</button>
+        <div class="board-header__title">
+          <p class="game-title" data-i18n-html="game.title">Avengers: <span>Number Sorting Challenge</span></p>
+          <h1 class="board-title" id="leaderboardTitle"><span class="trophy" aria-hidden="true"></span> <span data-i18n="btn.leaderboard">Leaderboard</span></h1>
+        </div>
+        <span class="live-badge" id="liveBadge"><i aria-hidden="true"></i> <span data-i18n="live">Live</span></span>
+      </header>
+
+      <section class="panel leaderboard" id="leaderboardPanel">
+        <div class="leaderboard__head">
+          <span class="leaderboard__note" id="leaderboardNote">Top 10 · updates in real time</span>
+        </div>
+        <div class="board-tabs" id="boardTabs" role="group" aria-label="Show records for" data-i18n-aria-label="lb.tabsAria"></div>
+        <ol class="leaderboard-list leaderboard-list--big" id="leaderboardList" aria-live="polite"></ol>
+        <p class="leaderboard__empty" id="leaderboardEmpty" hidden></p>
+        <div class="leaderboard__tools">
+          <!-- Moderators only: opens the play log after the password -->
+          <div class="leaderboard__clear" id="modArea">
+            <button type="button" class="link-btn" id="modOpenBtn" data-i18n="mod.open">Moderator log</button>
+            <form class="clear-confirm clear-confirm--mod" id="modUnlock" hidden novalidate>
+              <label for="modPassword" data-i18n="mod.unlockLabel">Moderators only. Enter the password to see every team that has played.</label>
+              <div class="clear-confirm__row">
+                <input type="password" id="modPassword" autocomplete="off" placeholder="Password" data-i18n-placeholder="pw.placeholder">
+                <button type="submit" class="btn btn--primary btn--small" id="modUnlockBtn" data-i18n="mod.openBtn">Open log</button>
+                <button type="button" class="link-btn" id="modUnlockNoBtn" data-i18n="btn.cancel">Cancel</button>
+              </div>
+              <p class="clear-confirm__error" id="modUnlockError" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="leaderboard__clear" id="clearArea">
+            <button type="button" class="link-btn" id="clearBoardBtn" data-i18n="clear.btn">Clear all records</button>
+            <form class="clear-confirm" id="clearConfirm" hidden novalidate>
+              <label for="clearPassword" id="clearQuestion">Enter the password to delete every record.</label>
+              <div class="clear-confirm__row">
+                <input type="password" id="clearPassword" autocomplete="off" placeholder="Password" data-i18n-placeholder="pw.placeholder">
+                <button type="submit" class="btn btn--danger btn--small" id="clearYesBtn" data-i18n="clear.yes">Delete all</button>
+                <button type="button" class="link-btn" id="clearNoBtn" data-i18n="btn.cancel">Cancel</button>
+              </div>
+              <p class="clear-confirm__error" id="clearError" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Screen 4: moderator log, every finished game first to latest (opened from the leaderboard with the password) ===== -->
+    <section class="screen screen--board screen--mod" id="moderatorScreen" aria-labelledby="moderatorTitle" hidden>
+      <header class="board-header">
+        <button type="button" class="btn btn--ghost btn--small" id="modBackBtn" data-i18n="btn.leaderboard">Leaderboard</button>
+        <div class="board-header__title">
+          <p class="game-title" data-i18n-html="mod.gameTitle">Moderators <span>only</span></p>
+          <h1 class="board-title" id="moderatorTitle" data-i18n="mod.title">Play log</h1>
+        </div>
+        <span class="live-badge" id="modLiveBadge"><i aria-hidden="true"></i> <span data-i18n="live">Live</span></span>
+      </header>
+
+      <section class="panel leaderboard" aria-label="Every finished game" data-i18n-aria-label="mod.panelAria">
+        <div class="leaderboard__head">
+          <span class="leaderboard__note" id="modNote">First to latest</span>
+          <span class="leaderboard__note mod-count" id="modCount"></span>
+        </div>
+        <ol class="leaderboard-list leaderboard-list--big mod-list" id="modList" aria-live="polite"></ol>
+        <p class="leaderboard__empty" id="modEmpty" hidden></p>
+        <div class="leaderboard__clear" id="modClearArea">
+          <button type="button" class="link-btn" id="modClearBtn" data-i18n="mod.clearBtn">Clear play log</button>
+          <form class="clear-confirm" id="modClearConfirm" hidden novalidate>
+            <label for="modClearPassword" id="modClearQuestion">Delete the play log on this device?</label>
+            <div class="clear-confirm__row">
+              <input type="password" id="modClearPassword" autocomplete="off" placeholder="Password" data-i18n-placeholder="pw.placeholder">
+              <button type="submit" class="btn btn--danger btn--small" id="modClearYesBtn" data-i18n="mod.clearYes">Delete log</button>
+              <button type="button" class="link-btn" id="modClearNoBtn" data-i18n="btn.cancel">Cancel</button>
+            </div>
+            <p class="clear-confirm__error" id="modClearError" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Screen 2: the game ===== -->
+    <section class="screen screen--game" id="gameScreen" aria-label="Game" data-i18n-aria-label="game.aria" hidden>
+      <p class="game-title" data-i18n-html="game.title">Avengers: <span>Number Sorting Challenge</span></p>
+
+      <div class="panel hud" id="dashboard">
+        <div class="hud__row">
+          <div class="stat stat--round">
+            <span class="stat__label" data-i18n="hud.puzzle">Puzzle</span>
+            <span class="stat__value" id="roundValue">1</span>
+          </div>
+          <div class="stat stat--timer" id="timerStat">
+            <span class="stat__label" data-i18n="hud.time">Time left</span>
+            <span class="stat__value" id="timerValue">1:00</span>
+          </div>
+          <div class="stat stat--coins">
+            <span class="stat__label" data-i18n="hud.coins">Coins</span>
+            <span class="stat__value"><span class="coin" aria-hidden="true"></span><span id="coinsValue">0</span></span>
+            <span class="coin-pop" id="coinPop" aria-hidden="true">+100</span>
+          </div>
+        </div>
+
+        <div class="progress__track" role="progressbar" aria-label="Time remaining" data-i18n-aria-label="hud.timeAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="timeProgress">
+          <div class="progress__fill" id="timeProgressFill"></div>
+        </div>
+
+        <div class="hud__meta">
+          <span class="hud__team"><span data-i18n="hud.team">Team:</span> <strong id="playerLabel">–</strong> <em id="playersLabel"></em></span>
+          <span><span data-i18n="hud.solved">Solved:</span> <strong id="completedValue">0</strong></span>
+          <span class="progress__lock" aria-label="Cards in correct position" data-i18n-aria-label="hud.lockedAria">
+            <span data-i18n="hud.locked">Locked in</span>
+            <span class="pips" id="lockPips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="panel arena" id="arena">
+        <p class="status" id="statusMsg" role="status" aria-live="polite">Tap two cards to swap them, smallest to largest.</p>
+
+        <div class="board-wrap">
+          <div class="mystic-ring" aria-hidden="true"></div>
+          <div class="board is-locked" id="board" aria-label="Number cards, sort from smallest to largest" data-i18n-aria-label="board.aria"></div>
+          <div class="lightning" id="lightning" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="scale" aria-hidden="true">
+          <span data-i18n="scale.min">Smallest</span><span class="scale__line"></span><span data-i18n="scale.max">Largest</span>
+        </div>
+      </div>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn--ghost" id="restartBtn" data-i18n="btn.restart">Restart</button>
+        <button type="button" class="btn btn--ghost" id="quitBtn" data-i18n="btn.quit">Quit</button>
+      </div>
+    </section>
+
+    <footer class="footer" data-i18n="footer">
+      Fan-made practice game. Logo and finale artwork supplied by the event team; no official film posters are used.
+    </footer>
+  </div>
+
+  <!-- ===== Finale: the closing artwork rises in a green aura when time runs out ===== -->
+  <div class="finale" id="finale" aria-hidden="true" hidden>
+    <canvas class="finale__embers" id="finaleEmbers"></canvas>
+    <div class="finale__stage">
+      <div class="finale__aura"><i></i><i></i></div>
+      <div class="finale__runes"><i></i><i></i></div>
+      <div class="finale__figure">
+        <img src="finale.webp" alt="" width="736" height="1308" decoding="async">
+        <span class="finale__eye" style="left: 45.5%; top: 23.6%;"></span>
+        <span class="finale__eye" style="left: 55%; top: 23.5%;"></span>
+      </div>
+      <span class="finale__wave"></span>
+      <span class="finale__wave"></span>
+    </div>
+    <p class="finale__caption" data-i18n="finale.caption">Time's up</p>
+    <p class="finale__hint" data-i18n="finale.hint">Tap to see your score</p>
+  </div>
+
+  <!-- ===== Results overlay (on top of the game screen) ===== -->
+  <div class="overlay" id="resultsOverlay" hidden>
+    <div class="results panel" role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
+      <p class="results__eyebrow" id="resultsEyebrow">Mission report</p>
+      <h2 class="results__title" id="resultsTitle">Mission complete</h2>
+      <p class="results__team" id="resultTeam"></p>
+      <div class="results__coins">
+        <span class="coin coin--big" aria-hidden="true"></span>
+        <span class="results__coin-value" id="resultCoins">0</span>
+        <span class="results__coin-label" data-i18n="results.coinsLabel">coins earned</span>
+      </div>
+      <p class="results__message" id="resultsMessage"></p>
+      <dl class="results__stats">
+        <div><dt data-i18n="results.puzzles">Puzzles solved</dt><dd id="resultRounds">0</dd></div>
+        <div><dt data-i18n="results.time">Mission time</dt><dd id="resultDuration">60s</dd></div>
+        <div><dt data-i18n="results.pace">Pace</dt><dd id="resultPace">0 / min</dd></div>
+      </dl>
+      <p class="results__best" id="resultBest"></p>
+
+      <div class="results__board" id="resultsBoard" hidden>
+        <p class="results__rank" id="resultsRank"></p>
+        <p class="results__board-title" id="resultsBoardTitle">Top 5</p>
+        <ol class="leaderboard-list leaderboard-list--compact" id="resultsBoardList"></ol>
+      </div>
+      <div class="actions actions--center">
+        <button type="button" class="btn btn--primary" id="playAgainBtn" data-i18n="btn.playAgain">Play Again</button>
+        <button type="button" class="btn btn--ghost" id="changeSettingsBtn" data-i18n="btn.newTeam">New team</button>
+        <button type="button" class="btn btn--ghost" id="resultsBoardBtn" data-i18n="btn.leaderboard">Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Wormhole warp between the sign-in and the game ===== -->
+  <div class="warp" id="warp" aria-hidden="true" hidden>
+    <canvas id="warpCanvas"></canvas>
+    <div class="warp__flash"></div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
